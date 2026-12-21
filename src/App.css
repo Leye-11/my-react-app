@@ -842,6 +842,65 @@
   line-height: 1.12;
 }
 
+.roadmap-title {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 7px;
+}
+
+.roadmap-title::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--green), #b8d5aa, transparent);
+  opacity: 0;
+  transition:
+    width 900ms cubic-bezier(0.16, 1, 0.3, 1) 420ms,
+    opacity 180ms ease 420ms;
+}
+
+.roadmap-section.is-visible .roadmap-title::after {
+  width: 68%;
+  opacity: 0.9;
+}
+
+.roadmap-title .title-word {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(7px);
+  transform: translateY(24px) rotateX(55deg);
+  transform-origin: bottom center;
+  transition:
+    opacity 650ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 650ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 750ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, filter, transform;
+}
+
+.roadmap-section.is-visible .roadmap-title .title-word {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0) rotateX(0);
+}
+
+.roadmap-section.is-visible .roadmap-title .title-word:nth-of-type(2) {
+  transition-delay: 90ms;
+}
+
+.roadmap-section.is-visible .roadmap-title .title-word:nth-of-type(3) {
+  transition-delay: 180ms;
+}
+
+.roadmap-title .title-accent {
+  color: var(--green);
+  text-shadow: 0 8px 24px rgba(78, 109, 68, 0.12);
+}
+
 .section-intro > p:last-child {
   margin: 11px 0 0;
   color: var(--muted);

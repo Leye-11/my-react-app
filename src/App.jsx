@@ -620,7 +620,11 @@ function App() {
           <div className="roadmap-heading">
             <div className="section-intro">
               <p className="section-kicker">A place to start</p>
-              <h2>Your frontend roadmap.</h2>
+              <h2 className="roadmap-title">
+                <span className="title-word">Your</span>{' '}
+                <span className="title-word">frontend</span>{' '}
+                <span className="title-word title-accent">roadmap.</span>
+              </h2>
               <p>Choose the option closest to you. We’ll show you what to learn next and why.</p>
             </div>
             <div className="roadmap-badge"><CompassIcon /><span><b>Frontend development</b><small>5 steps · your own pace</small></span></div>
