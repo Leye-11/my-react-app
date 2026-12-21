@@ -310,6 +310,7 @@ function App() {
   const celebrationIdRef = useRef(0)
   const detailRef = useRef(null)
   const detailHeadingRef = useRef(null)
+  const cursorRef = useRef(null)
   const roadmap = roadmaps[experience]
   const completedCount = roadmap.steps.filter((_, index) =>
     completedSteps.has(`${experience}-${index}`),
@@ -333,6 +334,55 @@ function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme
   }, [theme])
+
+  useEffect(() => {
+    if (!window.matchMedia('(pointer: fine)').matches) return
+
+    const cursor = cursorRef.current
+    if (!cursor) return
+
+    const target = { x: window.innerWidth / 2, y: window.innerHeight / 2 }
+    const current = { x: target.x, y: target.y }
+    let frameId = 0
+
+    const animate = () => {
+      current.x += (target.x - current.x) * 0.08
+      current.y += (target.y - current.y) * 0.08
+      cursor.style.transform = `translate3d(${current.x}px, ${current.y}px, 0)`
+      frameId = window.requestAnimationFrame(animate)
+    }
+
+    const handleMove = (event) => {
+      target.x = event.clientX
+      target.y = event.clientY
+      cursor.classList.add('is-visible')
+
+      const interactive = event.target.closest(
+        'a, button, [role="button"], summary, select',
+      )
+      const textField = event.target.closest('input, textarea')
+
+      cursor.classList.toggle('is-interactive', Boolean(interactive))
+      cursor.classList.toggle('is-text', Boolean(textField))
+
+      const label = interactive?.getAttribute('aria-label')
+        || (interactive?.matches('a') ? 'Open' : 'Select')
+      const labelElement = cursor.querySelector('.compass-cursor-label')
+      if (labelElement) labelElement.dataset.label = textField ? 'Type' : label
+    }
+
+    const handleLeave = () => cursor.classList.remove('is-visible')
+
+    document.addEventListener('mousemove', handleMove)
+    document.documentElement.addEventListener('mouseleave', handleLeave)
+    frameId = window.requestAnimationFrame(animate)
+
+    return () => {
+      document.removeEventListener('mousemove', handleMove)
+      document.documentElement.removeEventListener('mouseleave', handleLeave)
+      window.cancelAnimationFrame(frameId)
+    }
+  }, [])
 
   useEffect(() => () => {
     if (celebrationTimeoutRef.current !== null) {
@@ -477,6 +527,12 @@ function App() {
 
   return (
     <div className="site-shell">
+      <div className="compass-cursor" ref={cursorRef} aria-hidden="true">
+        <span className="compass-cursor-ring">
+          <span className="compass-cursor-label" />
+        </span>
+        <img src="/compass-cursor.svg" alt="" />
+      </div>
       <header className="site-header">
         <a className="brand" href="#top" aria-label="DevCompass home">
           <span className="brand-icon"><CompassIcon /></span>
@@ -573,6 +629,19 @@ function App() {
         </section>
 
         <section className="how-section" id="how-it-works" aria-labelledby="how-it-works-title">
+          <div className="how-motion" aria-hidden="true">
+            <span className="how-motion-orbit orbit-one" />
+            <span className="how-motion-orbit orbit-two" />
+            <span className="how-motion-dot dot-one" />
+            <span className="how-motion-dot dot-two" />
+            <span className="how-motion-core">
+              <span className="how-motion-mark">
+                <i />
+                <i />
+                <i />
+              </span>
+            </span>
+          </div>
           <div className="how-section-heading" data-scroll-reveal>
             <p className="section-kicker">How DevCompass works</p>
             <h2 id="how-it-works-title">Turn “what should I learn?” into a clear next step.</h2>
