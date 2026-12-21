@@ -1798,6 +1798,18 @@
   height: 18px;
 }
 
+.footer-email {
+  color: var(--muted);
+  font-size: 9px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 160ms ease;
+}
+
+.footer-email:hover {
+  color: var(--green);
+}
+
 .site-footer > p,
 .copyright {
   color: #898d82;

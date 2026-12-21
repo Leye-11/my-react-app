@@ -892,6 +892,9 @@ function App() {
       </main>
 
       <footer className="site-footer">
+        <a className="footer-email" href="mailto:devcompassltd@gmail.com">
+          devcompassltd@gmail.com
+        </a>
         <a className="brand" href="#top" aria-label="DevCompass home">
           <span className="brand-icon"><CompassIcon /></span>
           <span>DevCompass</span>
