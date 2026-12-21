@@ -1403,6 +1403,52 @@
   background: #fffefa;
 }
 
+.learn-item-preview {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 9px 11px;
+  border-radius: 3px;
+  background: linear-gradient(145deg, #587658, #6f8b66);
+  color: #f7f8f2;
+  font-size: 9px;
+  line-height: 1.35;
+  opacity: 0;
+  transform: translateY(5px) scale(0.985);
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 10px 22px rgba(58, 78, 54, 0.16);
+}
+
+.learn-item-preview b {
+  color: #dfe8d7;
+  font-weight: 750;
+}
+
+.learn-preview-tag {
+  align-self: flex-start;
+  margin-bottom: 1px;
+  padding: 3px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 0.25px;
+}
+
+.learn-item:hover .learn-item-preview,
+.learn-item:focus-visible .learn-item-preview {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
 .learn-item:focus-visible,
 .detail-back:focus-visible {
   outline: 2px solid var(--green);
@@ -2757,6 +2803,12 @@
 :root[data-theme='dark'] .learn-item:hover {
   border-color: #71886c;
   background: #243126;
+}
+
+:root[data-theme='dark'] .learn-item-preview {
+  background: linear-gradient(145deg, #4f704c, #6b8764);
+  color: #f4f7f1;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
 }
 
 :root[data-theme='dark'] .learn-item-title,

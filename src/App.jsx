@@ -172,6 +172,101 @@ const roadmaps = {
   },
 }
 
+const learningExamples = {
+  'Semantic structure': 'Accessible article page',
+  'CSS layout': 'Responsive card gallery',
+  'Responsive foundations': 'Mobile-first landing page',
+  'Core syntax': 'Small quiz calculator',
+  'Data & control flow': 'Character inventory filter',
+  'Browser events': 'Interactive counter',
+  'Version history': 'Personal learning journal',
+  'Branches': 'Two-feature portfolio demo',
+  'GitHub basics': 'Published project README',
+  'Mobile-first CSS': 'Phone-to-desktop navbar',
+  'Reusable patterns': 'Reusable button and card set',
+  'Browser devtools': 'Layout debugging checklist',
+  'Components & props': 'Reusable profile cards',
+  'State & events': 'Theme and favorites toggle',
+  'Portfolio project': 'Personal project showcase',
+  'DOM interaction': 'Interactive to-do list',
+  'Async JavaScript': 'Live weather dashboard',
+  'Debugging': 'Bug-fixing practice board',
+  'Everyday Git': 'Feature branch workflow',
+  'Pull requests': 'Documented code review',
+  'Merge conflicts': 'Resolve a sample branch',
+  'Accessible markup': 'Keyboard-friendly form',
+  'Keyboard support': 'Accessible navigation menu',
+  'Responsive layouts': 'Three-breakpoint photo grid',
+  'Component design': 'Composable dashboard',
+  'State & effects': 'Search with loading state',
+  'Forms': 'Validated sign-up form',
+  'Project scope': 'One-feature mini app',
+  'Deployment': 'Public portfolio release',
+  'Project story': 'Case-study README',
+  'Typed components': 'Typed profile component',
+  'Safe branching': 'Options and loading states',
+  'API models': 'Typed product catalog',
+  'Composition': 'Flexible page layout',
+  'State ownership': 'Shared shopping cart',
+  'Feature structure': 'Organized course dashboard',
+  'Component tests': 'Login form test',
+  'Useful assertions': 'Visible success message',
+  'Critical flows': 'Checkout journey test',
+  'Web performance': 'Fast image gallery',
+  'Asset budgets': 'Optimized portfolio media',
+  'Resilient UI': 'Recoverable error screen',
+  'Release checks': 'Pre-launch quality checklist',
+  'Configuration': 'Environment switch demo',
+  'Continuous integration': 'Automated test pipeline',
+}
+
+function getLearningExample(title) {
+  return learningExamples[title] ?? `Small ${title.toLowerCase()} exercise`
+}
+
+function getLearningCode(title) {
+  const lowerTitle = title.toLowerCase()
+
+  if (lowerTitle.includes('semantic') || lowerTitle.includes('markup') || lowerTitle.includes('structure')) {
+    return '<article>\n  <h1>My learning journal</h1>\n  <p>Today I learned semantic HTML.</p>\n</article>'
+  }
+  if (lowerTitle.includes('layout') || lowerTitle.includes('grid') || lowerTitle.includes('responsive')) {
+    return '.gallery {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));\n  gap: 1rem;\n}'
+  }
+  if (lowerTitle.includes('form') || lowerTitle.includes('input')) {
+    return '<form>\n  <label for="email">Email</label>\n  <input id="email" name="email" type="email" required />\n  <button type="submit">Continue</button>\n</form>'
+  }
+  if (lowerTitle.includes('async') || lowerTitle.includes('api') || lowerTitle.includes('fetch')) {
+    return 'const response = await fetch("/api/projects")\n\nif (!response.ok) {\n  throw new Error("Could not load projects")\n}\n\nconst projects = await response.json()'
+  }
+  if (lowerTitle.includes('component') || lowerTitle.includes('props') || lowerTitle.includes('state') || lowerTitle.includes('react')) {
+    return 'function ProfileCard({ name, level }) {\n  return (\n    <article>\n      <h2>{name}</h2>\n      <p>{level}</p>\n    </article>\n  )\n}'
+  }
+  if (lowerTitle.includes('test') || lowerTitle.includes('assertion') || lowerTitle.includes('flow')) {
+    return 'test("shows the saved profile", () => {\n  render(<ProfileCard name="Alex" />)\n\n  expect(screen.getByText("Alex")).toBeVisible()\n})'
+  }
+  if (lowerTitle.includes('git') || lowerTitle.includes('branch') || lowerTitle.includes('commit') || lowerTitle.includes('merge') || lowerTitle.includes('github')) {
+    return 'git switch -c learn-responsive-ui\ngit add src/\ngit commit -m "Add responsive UI section"\ngit push -u origin learn-responsive-ui'
+  }
+  if (lowerTitle.includes('deployment') || lowerTitle.includes('release') || lowerTitle.includes('configuration') || lowerTitle.includes('continuous')) {
+    return 'npm run lint\nnpm run build\nnpm run preview\n\n# When the checks pass, deploy the dist/ folder.'
+  }
+  if (lowerTitle.includes('debug') || lowerTitle.includes('browser') || lowerTitle.includes('devtools')) {
+    return '// Pause here and inspect the current value\nconst nextStep = steps.find((step) => !step.complete)\n\nconsole.table(nextStep)'
+  }
+  if (lowerTitle.includes('performance') || lowerTitle.includes('asset') || lowerTitle.includes('polish')) {
+    return '<img\n  src="/project-preview.webp"\n  alt="Project preview"\n  width="640"\n  height="360"\n  loading="lazy"\n/>'
+  }
+  if (lowerTitle.includes('keyboard') || lowerTitle.includes('accessible') || lowerTitle.includes('resilient')) {
+    return 'button:focus-visible {\n  outline: 3px solid #587658;\n  outline-offset: 3px;\n}'
+  }
+  if (lowerTitle.includes('javascript') || lowerTitle.includes('syntax') || lowerTitle.includes('control') || lowerTitle.includes('browser') || lowerTitle.includes('dom') || lowerTitle.includes('event')) {
+    return 'const button = document.querySelector("#save")\n\nbutton.addEventListener("click", () => {\n  button.textContent = "Saved"\n})'
+  }
+
+  return `// Example: ${getLearningExample(title)}\nconst goal = "${title}"\n\nconsole.log(goal)`
+}
+
 const learningGuides = {
   'CSS layout': {
     overview:
@@ -318,7 +413,8 @@ function App() {
   const currentStep = roadmap.steps[activeStep]
   const isCurrentComplete = completedSteps.has(`${experience}-${activeStep}`)
   const selectedGuide = selectedTopic
-    ? learningGuides[selectedTopic.topic.title] ?? {
+    ? (() => {
+        const guide = learningGuides[selectedTopic.topic.title] ?? {
         overview: selectedTopic.topic.detail,
         purpose: selectedTopic.stepWhy,
         concepts: [],
@@ -328,7 +424,12 @@ function App() {
           'Review what worked, then use it in the project for this roadmap step.',
         ],
         practice: `Create a small feature that uses ${selectedTopic.topic.title.toLowerCase()}, then explain what it does and why you chose that approach.`,
-      }
+        }
+        return {
+          ...guide,
+          example: guide.example ?? getLearningCode(selectedTopic.topic.title),
+        }
+      })()
     : null
 
   useEffect(() => {
@@ -772,6 +873,11 @@ function App() {
                       </span>
                       <small>{item.detail}</small>
                       <span className="learn-item-arrow" aria-hidden="true">↗</span>
+                      <span className="learn-item-preview" aria-hidden="true">
+                        <span className="learn-preview-tag">{item.title}</span>
+                        <span><b>Try:</b> {getLearningExample(item.title)}</span>
+                        <span><b>You’ll learn:</b> {item.detail}</span>
+                      </span>
                     </button>
                   ))}
                 </div>
