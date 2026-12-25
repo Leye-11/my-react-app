@@ -224,6 +224,33 @@ function getLearningExample(title) {
   return learningExamples[title] ?? `Small ${title.toLowerCase()} exercise`
 }
 
+const aiTools = [
+  {
+    label: 'EXPLAIN',
+    title: 'Explain it simply',
+    prompt: 'Explain CSS Grid like I’m seeing it for the first time.',
+    response: 'Think of CSS Grid as a page made of rows and columns. Each item is placed into a box, and gap controls the space between those boxes.',
+  },
+  {
+    label: 'DEBUG',
+    title: 'Debug with context',
+    prompt: 'Why is my React component showing the old value?',
+    response: 'Start by checking when state is updated and whether the new value is derived from a stale render. React state updates are asynchronous.',
+  },
+  {
+    label: 'PLAN',
+    title: 'Plan a project',
+    prompt: 'Turn “build a study timer” into a beginner-friendly plan.',
+    response: 'Start with the one-minute timer, add pause and reset, then improve the interface. Finish with a deployment and a short README.',
+  },
+  {
+    label: 'REVIEW',
+    title: 'Review my code',
+    prompt: 'Review this form without rewriting every line.',
+    response: 'A focused review will check labels, keyboard use, validation, state updates, and readability—without taking over the whole solution.',
+  },
+]
+
 function getLearningCode(title) {
   const lowerTitle = title.toLowerCase()
 
@@ -396,11 +423,13 @@ function App() {
   const [activeStep, setActiveStep] = useState(0)
   const [completedSteps, setCompletedSteps] = useState(() => new Set())
   const [celebration, setCelebration] = useState(null)
+  const [activeAiPrompt, setActiveAiPrompt] = useState(0)
   const [roadmapVisible, setRoadmapVisible] = useState(
     () => typeof IntersectionObserver === 'undefined',
   )
   const [selectedTopic, setSelectedTopic] = useState(null)
   const roadmapRef = useRef(null)
+  const aiTrackRef = useRef(null)
   const celebrationTimeoutRef = useRef(null)
   const celebrationIdRef = useRef(0)
   const detailRef = useRef(null)
@@ -601,6 +630,18 @@ function App() {
     })
   }
 
+  function scrollAiTrack(direction) {
+    const track = aiTrackRef.current
+    if (!track) return
+
+    const card = track.querySelector('.ai-tool-card')
+    const distance = card ? card.getBoundingClientRect().width + 16 : 340
+    track.scrollBy({
+      left: distance * direction,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    })
+  }
+
   function completeCurrentStep() {
     if (isCurrentComplete) return
 
@@ -641,6 +682,7 @@ function App() {
         </a>
         <nav className="main-nav" aria-label="Main navigation">
           <a href="#how-it-works">How it works</a>
+          <a href="#ai-companion">AI companion</a>
           <a href="#roadmap">Explore a roadmap</a>
           <a href="#get-help">Ask for help</a>
         </nav>
@@ -780,6 +822,61 @@ function App() {
           <a className="button button-primary how-cta" href="#roadmap" data-scroll-reveal>
             Explore the frontend roadmap <ArrowIcon />
           </a>
+        </section>
+
+        <section className="ai-section" id="ai-companion" aria-labelledby="ai-companion-title">
+          <div className="ai-heading" data-scroll-reveal>
+            <div>
+              <p className="section-kicker">Meet your AI learning companion</p>
+              <h2 id="ai-companion-title">Get unstuck.<br /><span>Keep moving.</span></h2>
+            </div>
+            <div className="ai-heading-copy">
+              <p>
+                Ask for a simpler explanation, a practical next step, or a focused code review.
+                It is designed to guide the learning—not replace it.
+              </p>
+              <div className="ai-scroll-controls" aria-label="Scroll AI tools">
+                <button type="button" onClick={() => scrollAiTrack(-1)} aria-label="Previous AI tool">←</button>
+                <button type="button" onClick={() => scrollAiTrack(1)} aria-label="Next AI tool">→</button>
+              </div>
+            </div>
+          </div>
+
+          <div className="ai-track" ref={aiTrackRef} data-scroll-reveal>
+            {aiTools.map((tool, index) => (
+              <article
+                className={`ai-tool-card${activeAiPrompt === index ? ' is-active' : ''}`}
+                key={tool.title}
+                onMouseEnter={() => setActiveAiPrompt(index)}
+                onFocus={() => setActiveAiPrompt(index)}
+              >
+                <div className="ai-card-top">
+                  <span className="ai-card-index">0{index + 1}</span>
+                  <span className="ai-card-label">{tool.label}</span>
+                  <span className="ai-card-orb" aria-hidden="true"><span /></span>
+                </div>
+                <h3>{tool.title}</h3>
+                <button
+                  className="ai-prompt"
+                  type="button"
+                  onClick={() => setActiveAiPrompt(index)}
+                  aria-label={`Try prompt: ${tool.prompt}`}
+                >
+                  <span>{tool.prompt}</span>
+                  <span className="ai-prompt-arrow" aria-hidden="true">↗</span>
+                </button>
+                <div className="ai-response" aria-live="polite">
+                  <span className="ai-response-mark" aria-hidden="true">✦</span>
+                  <p>{tool.response}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="ai-scroll-hint" data-scroll-reveal>
+            <span>Swipe or scroll to explore</span>
+            <span className="ai-scroll-line"><i /></span>
+          </div>
         </section>
 
         <section
