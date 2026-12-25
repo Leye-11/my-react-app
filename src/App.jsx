@@ -424,6 +424,7 @@ function App() {
   const [completedSteps, setCompletedSteps] = useState(() => new Set())
   const [celebration, setCelebration] = useState(null)
   const [activeAiPrompt, setActiveAiPrompt] = useState(0)
+  const [aiPaused, setAiPaused] = useState(false)
   const [roadmapVisible, setRoadmapVisible] = useState(
     () => typeof IntersectionObserver === 'undefined',
   )
@@ -566,6 +567,27 @@ function App() {
   }, [])
 
   useEffect(() => {
+    if (aiPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const intervalId = window.setInterval(() => {
+      const track = aiTrackRef.current
+      if (!track || document.hidden) return
+
+      const card = track.querySelector('.ai-tool-card')
+      const distance = card ? card.getBoundingClientRect().width + 16 : 366
+      const atEnd = track.scrollLeft >= track.scrollWidth - track.clientWidth - 4
+
+      track.scrollTo({
+        left: atEnd ? 0 : track.scrollLeft + distance,
+        behavior: 'smooth',
+      })
+      setActiveAiPrompt((current) => atEnd ? 0 : (current + 1) % aiTools.length)
+    }, 3200)
+
+    return () => window.clearInterval(intervalId)
+  }, [aiPaused])
+
+  useEffect(() => {
     if (!selectedTopic || !detailRef.current) return
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -636,9 +658,21 @@ function App() {
 
     const card = track.querySelector('.ai-tool-card')
     const distance = card ? card.getBoundingClientRect().width + 16 : 340
-    track.scrollBy({
-      left: distance * direction,
+    const atEnd = track.scrollLeft >= track.scrollWidth - track.clientWidth - 4
+    const atStart = track.scrollLeft <= 4
+    const target = direction > 0 && atEnd
+      ? 0
+      : direction < 0 && atStart
+        ? track.scrollWidth - track.clientWidth
+        : track.scrollLeft + distance * direction
+
+    track.scrollTo({
+      left: target,
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    })
+    setActiveAiPrompt((current) => {
+      if (direction > 0) return atEnd ? 0 : (current + 1) % aiTools.length
+      return atStart ? aiTools.length - 1 : (current - 1 + aiTools.length) % aiTools.length
     })
   }
 
@@ -842,7 +876,19 @@ function App() {
             </div>
           </div>
 
-          <div className="ai-track" ref={aiTrackRef} data-scroll-reveal>
+          <div
+            className="ai-track"
+            ref={aiTrackRef}
+            data-scroll-reveal
+            onMouseEnter={() => setAiPaused(true)}
+            onMouseLeave={() => setAiPaused(false)}
+            onFocusCapture={() => setAiPaused(true)}
+            onBlurCapture={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setAiPaused(false)
+            }}
+            onTouchStart={() => setAiPaused(true)}
+            onTouchEnd={() => setAiPaused(false)}
+          >
             {aiTools.map((tool, index) => (
               <article
                 className={`ai-tool-card${activeAiPrompt === index ? ' is-active' : ''}`}
